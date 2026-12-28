@@ -1,6 +1,7 @@
-version: "3.8"
-
 services:
+  # ==========================================
+  # SERVICE 1: The PostgreSQL Database
+  # ==========================================
   db:
     image: postgres:16-alpine
     container_name: taskflow_postgres
@@ -13,6 +14,52 @@ services:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - taskflow_network
 
+  # ==========================================
+  # SERVICE 2: The FastAPI Backend
+  # ==========================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: taskflow_backend
+    restart: always
+    environment:
+      PROJECT_NAME: "TaskFlow Production"
+      # Notice: the host is 'db' (the service name above!), not localhost!
+      DATABASE_URL: "postgresql://postgres:local_password_123@db:5432/taskflow"
+      SECRET_KEY: ${SECRET_KEY}
+      ALGORITHM: "HS256"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    networks:
+      - taskflow_network
+
+  # ==========================================
+  # SERVICE 3: The Angular Frontend (Nginx)
+  # ==========================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: taskflow_frontend
+    restart: always
+    ports:
+      - "4200:80" # Map Windows port 4200 to Nginx port 80
+    depends_on:
+      - backend
+    networks:
+      - taskflow_network
+
+# Shared persistent storage for PostgreSQL
 volumes:
   postgres_data:
+
+# Private virtual network connecting all 3 containers
+networks:
+  taskflow_network:
+    driver: bridge
