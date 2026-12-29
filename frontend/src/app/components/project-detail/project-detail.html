@@ -2,15 +2,25 @@
   <h2>Project Tasks (ID: {{ projectId }})</h2>
 
   <!-- Search & Filter Bar -->
-  <div class="search-bar" style="margin-bottom: 20px;">
-    <input 
-      [(ngModel)]="searchTerm" 
-      (input)="onSearch()" 
-      placeholder="🔍 Search tasks by title or description..." 
-      style="width: 100%; max-width: 400px; padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 14px;"
+  <div class="search-bar" style="margin-bottom: 20px">
+    <input
+      [(ngModel)]="searchTerm"
+      (input)="onSearch()"
+      placeholder="🔍 Search tasks by title or description..."
+      style="
+        width: 100%;
+        max-width: 400px;
+        padding: 10px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+      "
     />
     @if (searchTerm) {
-      <button (click)="searchTerm = ''; onSearch()" style="margin-left: 8px; padding: 10px; cursor: pointer;">
+      <button
+        (click)="searchTerm = ''; onSearch()"
+        style="margin-left: 8px; padding: 10px; cursor: pointer"
+      >
         Clear ✕
       </button>
     }
@@ -27,63 +37,189 @@
   <hr />
 
   <!-- 2. The 3-Column Task Board -->
-  <div class="board-columns" style="display: flex; gap: 20px;">
-
+  <div class="board-columns" style="display: flex; gap: 20px">
     <!-- Column 1: TO DO -->
-    <div class="column" style="flex: 1; border: 1px solid #ccc; padding: 10px; border-radius: 8px;">
+    <div class="column" style="flex: 1; border: 1px solid #ccc; padding: 10px; border-radius: 8px">
       <h3>To Do ({{ todoTasks().length }})</h3>
       @for (task of todoTasks(); track task.id) {
-        <div class="task-card" (click)="selectTask(task)" style="background: #f9f9f9; margin-bottom: 10px; padding: 10px; border-radius: 4px; cursor: pointer; border: 1px solid #ddd;">
-          <h4>{{ task.title }}</h4>
-          <p>{{ task.description }}</p>
+        <div
+          class="task-card"
+          (click)="selectTask(task)"
+          style="
+            background: #f9f9f9;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid #ddd;
+          "
+        >
+          <!-- 1. Header row with Title on the left and Delete on the right -->
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 8px;
+            "
+          >
+            <h4 style="margin: 0">{{ task.title }}</h4>
+
+            <!-- The Delete Button -->
+            <button
+              (click)="onDeleteTask(task.id, $event)"
+              title="Delete task"
+              style="
+                background: #fee2e2;
+                color: #dc2626;
+                border: 1px solid #fca5a5;
+                border-radius: 4px;
+                cursor: pointer;
+                padding: 2px 6px;
+              "
+            >
+              🗑️
+            </button>
+          </div>
+
+          <p style="margin: 0 0 10px 0; color: #555">{{ task.description }}</p>
+
+          <!-- 2. Status Transition Button -->
           <button (click)="onMoveStatus(task.id, 'in-progress', $event)">Start ➔</button>
         </div>
       } @empty {
-        <p style="color: #888;">No tasks to do.</p>
+        <p style="color: #888">No tasks to do.</p>
       }
     </div>
 
     <!-- Column 2: IN PROGRESS -->
-    <div class="column" style="flex: 1; border: 1px solid #ccc; padding: 10px; border-radius: 8px;">
+    <div class="column" style="flex: 1; border: 1px solid #ccc; padding: 10px; border-radius: 8px">
       <h3>In Progress ({{ inProgressTasks().length }})</h3>
       @for (task of inProgressTasks(); track task.id) {
-        <div class="task-card" (click)="selectTask(task)" style="background: #fff8e1; margin-bottom: 10px; padding: 10px; border-radius: 4px; cursor: pointer; border: 1px solid #e0c870;">
-          <h4>{{ task.title }}</h4>
-          <p>{{ task.description }}</p>
+        <div
+          class="task-card"
+          (click)="selectTask(task)"
+          style="
+            background: #fff8e1;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid #e0c870;
+          "
+        >
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 8px;
+            "
+          >
+            <h4 style="margin: 0">{{ task.title }}</h4>
+            <button
+              (click)="onDeleteTask(task.id, $event)"
+              title="Delete task"
+              style="
+                background: #fee2e2;
+                color: #dc2626;
+                border: 1px solid #fca5a5;
+                border-radius: 4px;
+                cursor: pointer;
+                padding: 2px 6px;
+              "
+            >
+              🗑️
+            </button>
+          </div>
+          <p style="margin: 0 0 10px 0; color: #555">{{ task.description }}</p>
           <button (click)="onMoveStatus(task.id, 'todo', $event)">⬅ Back</button>
           <button (click)="onMoveStatus(task.id, 'done', $event)">Complete ✔</button>
         </div>
       } @empty {
-        <p style="color: #888;">Nothing in progress.</p>
+        <p style="color: #888">Nothing in progress.</p>
       }
     </div>
 
     <!-- Column 3: DONE -->
-    <div class="column" style="flex: 1; border: 1px solid #ccc; padding: 10px; border-radius: 8px;">
+    <div class="column" style="flex: 1; border: 1px solid #ccc; padding: 10px; border-radius: 8px">
       <h3>Done ({{ doneTasks().length }})</h3>
       @for (task of doneTasks(); track task.id) {
-        <div class="task-card" (click)="selectTask(task)" style="background: #e8f5e9; margin-bottom: 10px; padding: 10px; border-radius: 4px; cursor: pointer; border: 1px solid #a5d6a7;">
-          <h4>{{ task.title }}</h4>
-          <p>{{ task.description }}</p>
+        <div
+          class="task-card"
+          (click)="selectTask(task)"
+          style="
+            background: #e8f5e9;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid #a5d6a7;
+          "
+        >
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 8px;
+            "
+          >
+            <h4 style="margin: 0">{{ task.title }}</h4>
+            <button
+              (click)="onDeleteTask(task.id, $event)"
+              title="Delete task"
+              style="
+                background: #fee2e2;
+                color: #dc2626;
+                border: 1px solid #fca5a5;
+                border-radius: 4px;
+                cursor: pointer;
+                padding: 2px 6px;
+              "
+            >
+              🗑️
+            </button>
+          </div>
+          <p style="margin: 0 0 10px 0; color: #555">{{ task.description }}</p>
           <button (click)="onMoveStatus(task.id, 'in-progress', $event)">⬅ Reopen</button>
         </div>
       } @empty {
-        <p style="color: #888;">No completed tasks yet.</p>
+        <p style="color: #888">No completed tasks yet.</p>
       }
     </div>
   </div>
 
   <!-- 3. Task Detail & Comments Panel (Opens when a task card is clicked) -->
   @if (selectedTask()) {
-    <hr style="margin-top: 30px;" />
-    <div class="task-detail-panel" style="background: #f0f4f8; padding: 20px; border-radius: 8px; border: 2px solid #0056b3;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
+    <hr style="margin-top: 30px" />
+    <div
+      class="task-detail-panel"
+      style="background: #f0f4f8; padding: 20px; border-radius: 8px; border: 2px solid #0056b3"
+    >
+      <div style="display: flex; justify-content: space-between; align-items: center">
         <h2>Task Details: {{ selectedTask().title }}</h2>
-        <button (click)="closeTaskDetail()" style="background: #d9534f; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;">Close ✕</button>
+        <button
+          (click)="closeTaskDetail()"
+          style="
+            background: #d9534f;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+          "
+        >
+          Close ✕
+        </button>
       </div>
 
-      <p><strong>Description:</strong> {{ selectedTask().description || 'No description provided.' }}</p>
-      <p><strong>Status:</strong> <code>{{ selectedTask().status }}</code></p>
+      <p>
+        <strong>Description:</strong> {{ selectedTask().description || 'No description provided.' }}
+      </p>
+      <p>
+        <strong>Status:</strong> <code>{{ selectedTask().status }}</code>
+      </p>
 
       <hr />
 
@@ -91,29 +227,47 @@
       <h3>Comments ({{ comments().length }})</h3>
 
       @if (comments().length > 0) {
-        <div class="comments-list" style="margin-bottom: 20px;">
+        <div class="comments-list" style="margin-bottom: 20px">
           @for (c of comments(); track c.id) {
-            <div style="background: white; padding: 10px; border-radius: 6px; margin-bottom: 10px; border: 1px solid #ddd;">
-              <p style="margin: 0 0 5px 0;">{{ c.text }}</p>
-              <small style="color: #666;">
-                By User #{{ c.user_id }} • {{ c.created_at | date:'short' }}
+            <div
+              style="
+                background: white;
+                padding: 10px;
+                border-radius: 6px;
+                margin-bottom: 10px;
+                border: 1px solid #ddd;
+              "
+            >
+              <p style="margin: 0 0 5px 0">{{ c.text }}</p>
+              <small style="color: #666">
+                By User #{{ c.user_id }} • {{ c.created_at | date: 'short' }}
               </small>
             </div>
           }
         </div>
       } @else {
-        <p style="color: #888;">No comments yet. Start the conversation!</p>
+        <p style="color: #888">No comments yet. Start the conversation!</p>
       }
 
       <!-- Add Comment Form -->
-      <div style="display: flex; gap: 10px;">
-        <input 
-          [(ngModel)]="newCommentText" 
-          placeholder="Write a comment..." 
-          style="flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px;"
+      <div style="display: flex; gap: 10px">
+        <input
+          [(ngModel)]="newCommentText"
+          placeholder="Write a comment..."
+          style="flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px"
           (keyup.enter)="onAddComment()"
         />
-        <button (click)="onAddComment()" style="padding: 8px 16px; background: #0056b3; color: white; border: none; border-radius: 4px; cursor: pointer;">
+        <button
+          (click)="onAddComment()"
+          style="
+            padding: 8px 16px;
+            background: #0056b3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+          "
+        >
           Post Comment
         </button>
       </div>

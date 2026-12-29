@@ -27,6 +27,10 @@ export class TaskService {
     return this.http.post(`${this.apiUrl}/`, taskData);
   }
 
+  deleteTask(taskId: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/${taskId}`);
+  }
+
   // Update task status (todo -> in-progress -> done)
   updateTaskStatus(taskId: number, newStatus: string): Observable<any> {
     return this.http.patch(

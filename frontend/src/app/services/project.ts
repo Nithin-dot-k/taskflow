@@ -17,4 +17,8 @@ export class ProjectService {
   createProject(projectData: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/`, projectData);
   }
+
+  deleteProject(projectId: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/${projectId}`);
+  }
 }

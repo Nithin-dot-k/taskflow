@@ -144,4 +144,23 @@ export class ProjectDetail implements OnInit {
       error: (err) => console.error('Error posting comment:', err)
     });
   }
+
+  onDeleteTask(taskId: number, event: Event) {
+    // Prevent opening the comments detail panel when clicking delete!
+    event.stopPropagation();
+
+    if (confirm('Are you sure you want to delete this task?')) {
+      this.taskService.deleteTask(taskId).subscribe({
+        next: () => {
+          this.loadTasks(); // Reload the board
+
+          // If the task was open in the details panel, close it!
+          if (this.selectedTask() && this.selectedTask().id === taskId) {
+            this.closeTaskDetail();
+          }
+        },
+        error: (err) => console.error('Error deleting task:', err)
+      });
+    }
+  }
 }

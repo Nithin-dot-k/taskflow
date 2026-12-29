@@ -40,4 +40,19 @@ export class ProjectList implements OnInit {
       },
     });
   }
+  onDeleteProject(projectId: number, event: Event) {
+  // Prevent clicking the delete button from opening the project link!
+  event.stopPropagation();
+
+  // Safety confirmation prompt
+  if (confirm('Are you sure you want to delete this project? All tasks inside will be deleted!')) {
+      this.projectService.deleteProject(projectId).subscribe({
+        next: () => {
+          // Remove the deleted project from our signal array instantly!
+          this.projects.update(list => list.filter(p => p.id !== projectId));
+        },
+        error: (err) => console.error('Error deleting project:', err)
+      });
+    }
+  }
 }
